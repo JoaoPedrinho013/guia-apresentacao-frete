@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Guia para apresentar o CI/CD da Calculadora de Frete em Go.">
+  <title>Calculadora de Frete | Guia da apresentação</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.6 system-ui, "Segoe UI", sans-serif;
+      color: #182b40;
+      background: #edf3f7;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(100% - 2rem, 66rem); margin: 2rem auto; }
+    header, section { padding: clamp(1.2rem, 3vw, 2.2rem); border-radius: 1rem; }
+    header { color: #f5faff; background: #142f47; }
+    header p { color: #d5e7f2; max-width: 56ch; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.12; letter-spacing: -.045em; }
+    h2 { font-size: clamp(1.25rem, 3vw, 1.65rem); line-height: 1.25; letter-spacing: -.02em; }
+    p + p, h1 + p, h2 + p, p + ul { margin-top: .7rem; }
+    section { margin-top: 1rem; background: #fff; border: 1px solid #d8e3ec; }
+    a { color: #075d55; text-underline-offset: .16em; }
+    a:focus-visible { outline: 3px solid #1e80ac; outline-offset: 3px; }
+    code { font: .91em/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+    :not(pre) > code { padding: .12em .32em; border-radius: .3em; background: #e8f1f6; }
+    pre { margin: .85rem 0; padding: .75rem 1rem; border-radius: .55rem; background: #142f47; color: #eff8ff; overflow: auto; }
+    dl { margin: .8rem 0 0; }
+    dl > div { display: grid; grid-template-columns: minmax(13rem, 29%) 1fr; gap: .8rem; padding: .65rem 0; border-top: 1px solid #d8e3ec; }
+    dt { font-weight: 650; }
+    dd { margin: 0; }
+    ol { padding-left: 1.3rem; }
+    li + li { margin-top: .35rem; }
+    .fluxo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; padding: 0; list-style: none; margin: .85rem 0; }
+    .fluxo li { margin: 0; padding: .65rem .85rem; border-radius: .6rem; background: #e8f1f6; }
+    .fluxo li:last-child, .destaque { background: #e2f5ed; color: #174b3c; }
+    .fluxo strong { display: block; }
+    .destaque { margin-top: .8rem; border-radius: .6rem; padding: .65rem .85rem; }
+    .fonte { font-size: .9rem; margin-top: .7rem; }
+    @media (max-width: 43rem) {
+      main { margin-top: 1rem; }
+      dl > div, .fluxo { grid-template-columns: 1fr; }
+      dl > div { gap: .2rem; }
+    }
+    @media print {
+      :root, header, section, pre, .fluxo li, .destaque { background: #fff; color: #172a3d; }
+      main { width: 100%; margin: 0; }
+      header p { color: inherit; }
+      header, section { padding: .75rem 0; border: 0; margin: 0; }
+      h1 { font-size: 26pt; }
+      h2 { break-after: avoid; }
+      dl > div, .fluxo, pre { break-inside: avoid; }
+      pre { border: 1px solid #cbd6df; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Calculadora de Frete</h1>
+      <p>Guia da apresentação de CI/CD, do primeiro cálculo à atualização automática do container no notebook.</p>
+    </header>
+
+    <section aria-labelledby="demonstracao">
+      <h2 id="demonstracao">Roteiro da apresentação em grupo</h2>
+
+      <h3>Antes da aula</h3>
+      <ul>
+        <li>Ensaiem no <strong>mesmo notebook</strong> que será usado na apresentação. Deixem o Docker Desktop em execução e confirmem em <strong>Settings → Actions → Runners</strong> que o runner desse notebook está <strong>Idle</strong> com o label <code>frete-demo</code>. Deixem só esse runner online para que o deploy caia no notebook.</li>
+        <li>Cheguem com a versão inicial já publicada no Docker Hub e rodando no notebook, com <code>freteGratisAPartirDe = 0</code>. Se o ensaio terminou com o valor em <code>15_000</code>, voltem para <code>0</code> e façam esse deploy antes da aula.</li>
+        <li>Deixem abertas três abas do navegador <strong>Calculadora</strong>, <strong>GitHub Actions</strong> e <strong>Tags no Docker Hub</strong>. No VS Code, deixem o terminal aberto e o arquivo <code>campanha.go</code> pronto para editar.</li>
+      </ul>
+
+      <h3>Ao vivo</h3>
+      <ol>
+        <li><strong>Mostrem a versão inicial.</strong> Abram <a href="http://127.0.0.1:8080/">http://127.0.0.1:8080</a> no notebook. Simulem um envio para <strong>Sudeste</strong>, de <strong>2,5 kg</strong>, com pedido de <strong>R$ 180,00</strong>. O frete inicial é <strong>R$ 24,00</strong>. Mostrem também a versão no rodapé.</li>
+        <li><strong>Ativem a campanha.</strong> Em <code>campanha.go</code>, troquem <code>0</code> por <code>15_000</code> e salvem. Expliquem que o limite é de 15.000 centavos, ou R$ 150,00. Façam o commit e o push para <code>main</code> no terminal.</li>
+      </ol>
+      <pre><code>git add campanha.go
+git commit -m "Ativa frete grátis a partir de R$ 150"
+git push</code></pre>
+      <ol start="3">
+        <li><strong>Acompanhem o workflow.</strong> Abram a execução do novo commit no Actions. Mostrem build da aplicação, lint, testes e cobertura. Em seguida, mostrem o build da imagem, o resultado do Trivy e a nova tag com o SHA do commit no Docker Hub. Enquanto o workflow roda, usem a <a href="#arquivos">lista de arquivos</a> para explicar o YAML, um teste, o Dockerfile e o script de deploy.</li>
+        <li><strong>Comprovem o deploy.</strong> Quando o último job ficar verde, expliquem que o runner do notebook baixou a imagem publicada e atualizou o container no Docker Desktop. Abram novamente a mesma URL e repitam a cotação. O frete deve mudar para <strong>R$ 0,00</strong>. Comparem o SHA curto do rodapé com o início da tag exibida no Docker Hub.</li>
+      </ol>
+
+      <h3>Divisão sugerida das falas</h3>
+      <ul>
+        <li><strong>Aplicação e mudança</strong> — apresenta a cotação inicial, explica <code>15_000</code> e faz o commit e o push.</li>
+        <li><strong>Testes e publicação</strong> — abre os logs no Actions, explica um teste e mostra cobertura, Trivy e a tag no Docker Hub.</li>
+        <li><strong>Deploy e resultado</strong> — explica o papel do runner, mostra o último job verde e refaz a cotação no notebook.</li>
+      </ul>
+
+      <p class="destaque"><strong>Se o deploy ficar em <em>Queued</em></strong>, confiram se o runner aparece online no repositório atual, com o label <code>frete-demo</code>. Se o repositório foi recriado, é preciso registrar o runner nele novamente, mesmo que o nome seja o mesmo.</p>
+      <p class="fonte"><strong>Se houver tempo</strong>, mostrem uma execução anterior de ensaio em que um teste falhou. Usem o gráfico do Actions para mostrar que o job de qualidade bloqueou a publicação e o deploy.</p>
+    </section>
+
+    <section aria-labelledby="arquivos">
+      <h2 id="arquivos">Arquivos para mostrar ao professor</h2>
+      <p>Comece pelo <code>ci-cd.yml</code>. Ele liga cada requisito da atividade a uma etapa que aparece no GitHub Actions.</p>
+      <dl>
+        <div>
+          <dt><code>.github/workflows/ci-cd.yml</code></dt>
+          <dd>Define os três jobs. Qualidade compila o Go e roda lint, testes e cobertura mínima de 80%. Imagem constrói a imagem Docker, verifica vulnerabilidades com Trivy e publica no Docker Hub. Deploy atualiza o container no notebook.</dd>
+        </div>
+        <div>
+          <dt><code>campanha.go</code> e <code>frete.go</code></dt>
+          <dd>O primeiro guarda o valor mínimo da campanha. O segundo calcula a tarifa por região e peso e aplica o desconto quando o pedido atinge esse mínimo.</dd>
+        </div>
+        <div>
+          <dt><code>frete_test.go</code></dt>
+          <dd>Testes unitários do cálculo, do arredondamento do peso, da validação dos dados e do limite do frete grátis. Mostre o caso de R$ 149,99 e o de R$ 150,00.</dd>
+        </div>
+        <div>
+          <dt><code>main_test.go</code></dt>
+          <dd>Testes HTTP do formulário, das rotas e da verificação de saúde. O <code>go test ./...</code> executa os testes dos dois arquivos.</dd>
+        </div>
+        <div>
+          <dt><code>Dockerfile</code></dt>
+          <dd>Compila o Go em um estágio e copia o executável para a imagem final. Define também o <em>health check</em>, que confirma que o serviço responde dentro do container.</dd>
+        </div>
+        <div>
+          <dt><code>deploy/servidor.sh</code></dt>
+          <dd>Baixa pelo digest a imagem aprovada no scan, atualiza o serviço com Docker Compose e aguarda o container ficar saudável. Se a atualização falhar e houver uma versão anterior, o script tenta restaurá-la.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="centavos">
+      <h2 id="centavos">Por que o código usa <code>15_000</code>?</h2>
+      <p><strong>O sublinhado é do Go. O uso de centavos é uma escolha do projeto.</strong> O Go aceita <code>_</code> entre dígitos para facilitar a leitura. Assim, <code>15_000</code> e <code>15000</code> têm o mesmo valor inteiro.</p>
+      <pre><code>const freteGratisAPartirDe = 15_000 // 15.000 centavos</code></pre>
+      <dl>
+        <div><dt><code>0</code></dt><dd>Desativa a campanha.</dd></div>
+        <div><dt><code>150</code></dt><dd>Significa 150 centavos, ou <strong>R$ 1,50</strong>.</dd></div>
+        <div><dt><code>15_000</code></dt><dd>Significa 15.000 centavos, ou <strong>R$ 150,00</strong>. A conta é <code>150 × 100</code>.</dd></div>
+      </dl>
+      <p class="destaque">Armazenar o dinheiro em centavos inteiros mantém a comparação exata. A regra usa <code>pedido &gt;= minimoGratis</code> quando a campanha está ativa. Um pedido de exatamente R$ 150,00 também recebe frete grátis.</p>
+      <p class="fonte"><a href="https://go.dev/ref/spec#Integer_literals">Especificação do Go sobre literais inteiros</a></p>
+    </section>
+
+    <section aria-labelledby="runner">
+      <h2 id="runner">O que o runner faz?</h2>
+      <p>Um runner é o programa que recebe e executa um job do GitHub Actions. Os dois primeiros jobs rodam em máquinas do GitHub. O último roda no runner <code>frete-demo</code> instalado no notebook, onde ele tem acesso ao Docker Desktop.</p>
+      <ol class="fluxo">
+        <li><strong>GitHub Actions</strong>Testa o código e constrói a imagem.</li>
+        <li><strong>Docker Hub</strong>Guarda a imagem com a tag do commit.</li>
+        <li><strong>Notebook</strong>O runner baixa a imagem e atualiza o container.</li>
+      </ol>
+      <p>Na apresentação, deixe o Docker Desktop aberto e o runner do notebook com <strong>Listening for Jobs</strong>. Confirme também no repositório atual que ele aparece como <strong>Idle</strong> e tem o label <code>frete-demo</code>. Quando o deploy termina, o job verifica se <code>/healthz</code> retorna a versão do commit.</p>
+    </section>
+
+    <section aria-labelledby="privacidade">
+      <h2 id="privacidade">GitHub privado e Docker Hub público</h2>
+      <p>No workflow deste projeto, o deploy local só roda em push para <code>main</code> de um repositório GitHub privado. Se o repositório virar público, os jobs de qualidade e de publicação podem rodar e o job de deploy fica pulado.</p>
+      <p>O Docker Hub tem visibilidade própria. A imagem pública pode ser baixada pelo notebook, enquanto o código e o runner ficam vinculados ao repositório privado. O GitHub recomenda usar runners próprios apenas em repositórios privados. <a href="https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners">Orientação do GitHub sobre runners</a></p>
+    </section>
+  </main>
+</body>
+</html>
